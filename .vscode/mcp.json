@@ -16,7 +16,7 @@
 				"http://192.0.2.10:8080",
 				"--mcp-server-url",
 				"http://127.0.0.1:8080",
-				"--server-host",
+				"--ghidra-server-host",
 				"192.0.2.10",
 				"--server-port",
 				"13100",
