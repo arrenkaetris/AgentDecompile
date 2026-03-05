@@ -98,10 +98,10 @@ Replace `<your-agentdecompile-image>` with your built image (see Dockerfile in t
 
 The Python MCP server speaks HTTP at `http://<host>:<port>/mcp/message`. The Python CLI either runs the MCP server directly (default) or connects to an existing server via `--server-url` (connect mode).
 
-Local proxy mode (no local Ghidra/JVM startup):
+Local proxy mode (no local Ghidra/JVM startup — forwards to a remote MCP backend):
 
 ```bash
-agentdecompile-server -t streamable-http -o 127.0.0.1 -p 8081 --backend-url http://192.0.2.10:8080
+agentdecompile-server --backend-url http://***:8080 --transport streamable-http --host 127.0.0.1 --port 8081
 ```
 
 This exposes a local MCP endpoint at `http://127.0.0.1:8081/mcp/message` and forwards all tools/resources/prompts to the remote backend 1:1.
@@ -131,9 +131,9 @@ For a command-line interface to a **running** server (no new Ghidra process per 
 
 Install the CLI with the same package (`uv sync` or `pip install -e .`); entry points: `agentdecompile-cli`, `agentdecompile`. Use `--host`, `--port`, or `--server-url` if the server is not on `127.0.0.1:8080`. To call a tool by name: `agentdecompile-cli tool <name> '<json-args>'`; list valid names: `agentdecompile-cli tool --list-tools`. See [TOOLS_LIST.md](TOOLS_LIST.md) for the full tool reference.
 
-HTTP request diagnostics are disabled by default in CLI/server/proxy output. Use `--verbose` (or `-v`) to enable transport-level request logs during troubleshooting.
+HTTP request diagnostics are disabled by default in CLI/server output. Use `--verbose` (or `-v`) to enable transport-level request logs during troubleshooting.
 
-Shared Ghidra connection flags are accepted with or without the `ghidra-` prefix in CLI/server/proxy entrypoints. For example, `--server-host` and `--ghidra-server-host` are equivalent (same for `port`, `username`, `password`, and `repository`).
+Shared Ghidra connection flags are accepted with or without the `ghidra-` prefix in CLI/server entrypoints. For example, `--server-host` and `--ghidra-server-host` are equivalent (same for `port`, `username`, `password`, and `repository`).
 
 #### Shared server quick usage (concise)
 
@@ -141,7 +141,7 @@ The examples below use the published Git source install form and redact sensitiv
 
 ```powershell
 # 1) Open a program from a Ghidra shared repository
-uvx --from git+https://github.com/bolabaden/agentdecompile agentdecompile-cli --server-url http://***:8080 open --server_host 192.0.2.10 --server_port 13100 --server_username OpenKotOR --server_password *** /K1/k1_win_gog_swkotor.exe
+uvx --from git+https://github.com/bolabaden/agentdecompile agentdecompile-cli --server-url http://***:8080 open --server_host *** --server_port 13100 --server_username OpenKotOR --server_password *** /K1/k1_win_gog_swkotor.exe
 
 # concise output
 mode: shared-server
@@ -196,13 +196,13 @@ count: 1
 
 Tip: use `agentdecompile-cli tool --list-tools` to see server-advertised tool names. Use `agentdecompile-cli --help` and `agentdecompile-cli tool -h` to discover command/options.
 
-For shared Ghidra server workflows (`open --server-host ... --server-port ...`), you can set defaults once with environment variables:
+For shared Ghidra server workflows (`open --ghidra-server-host ... --ghidra-server-port ...`), you can set defaults once with environment variables:
 
 ```bash
-export AGENT_DECOMPILE_SERVER_HOST=192.0.2.10
-export AGENT_DECOMPILE_SERVER_PORT=13100
-export AGENT_DECOMPILE_SERVER_USERNAME=OpenKotOR
-export AGENT_DECOMPILE_SERVER_PASSWORD='***'
+export AGENT_DECOMPILE_GHIDRA_SERVER_HOST=***
+export AGENT_DECOMPILE_GHIDRA_SERVER_PORT=13100
+export AGENT_DECOMPILE_GHIDRA_SERVER_USERNAME=OpenKotOR
+export AGENT_DECOMPILE_GHIDRA_SERVER_PASSWORD='***'
 export AGENT_DECOMPILE_GHIDRA_SERVER_REPOSITORY=Odyssey
 ```
 
@@ -240,7 +240,7 @@ To start the HTTP server for `agentdecompile-http`:
 agentdecompile-server -t streamable-http
 
 # Proxy to a remote shared server
-agentdecompile-server -t streamable-http --backend-url http://192.0.2.10:8080
+agentdecompile-server --backend-url http://***:8080 --transport streamable-http
 ```
 
 ### Claude Desktop
@@ -308,13 +308,13 @@ Use `agentdecompile-cli tool --list-tools` to view tool names available from you
 
 - **Default behavior (local spawn):** starts local PyGhidra/JVM, launches Python MCP server, then bridges stdio to it.
 - **Connect mode (no local runtime startup):** pass `--server-url http://host:port` (or set `AGENT_DECOMPILE_MCP_SERVER_URL`) to connect directly to an already-running Python MCP server (headless Docker or standalone).
-- **Local proxy server mode:** run `agentdecompile-server --backend-url http://host:port` (or set `AGENT_DECOMPILE_BACKEND_URL`) to host local MCP transports (`stdio`, `streamable-http`, `sse`) that forward to a remote MCP backend without starting local PyGhidra/JVM.
+- **Local proxy server mode:** run `agentdecompile-server --backend-url http://host:port --transport streamable-http` (or set `AGENT_DECOMPILE_BACKEND_URL`) to host local MCP transports that forward to a remote MCP backend without starting local PyGhidra/JVM.
 
 ### Remote access
 
 AgentDecompile does not include SSH or WebSocket transport. To allow remote MCP access: (1) run a Python-hosted MCP server bound to `0.0.0.0` (env `AGENT_DECOMPILE_HOST=0.0.0.0`); (2) open the chosen port on the firewall; (3) point clients at `http://{remote_ip}:{port}/mcp/message` or use `--server-url http://{remote_ip}:{port}` in CLI connect mode.
 
-**Note:** `AGENT_DECOMPILE_SERVER_USERNAME` and `AGENT_DECOMPILE_SERVER_PASSWORD` are for **Ghidra Server** (shared project repositories), not for authenticating to the MCP server itself.
+**Note:** `AGENT_DECOMPILE_GHIDRA_SERVER_USERNAME` and `AGENT_DECOMPILE_GHIDRA_SERVER_PASSWORD` are for **Ghidra Server** (shared project repositories), not for authenticating to the MCP server itself.
 
 ### Docker
 
@@ -324,17 +324,17 @@ The project Dockerfile fetches **Ghidra from the official [NationalSecurityAgenc
 
 | Variable | Purpose | CLI argument equivalent |
 |----------|---------|-------------------------|
-| `AGENT_DECOMPILE_BACKEND_URL` | Remote MCP backend URL for proxy mode. | `agentdecompile-server --backend-url` (aliases: `--server-url`, `--mcp-server-url`); `agentdecompile-proxy --backend-url` (alias: `--backend`) |
+| `AGENT_DECOMPILE_BACKEND_URL` | Remote MCP backend URL for proxy mode. | `agentdecompile-server --backend-url` (alias: `--server-url`) |
 | `GHIDRA_INSTALL_DIR` | Path to Ghidra installation (required for CLI/build). | None (environment/config only) |
-| `AGENT_DECOMPILE_MCP_SERVER_URL` | CLI connect mode target (`http(s)://host:port[/mcp/message]`). Skips local PyGhidra/JVM startup. | `mcp-agentdecompile --mcp-server-url` (alias: `--server-url`); `agentdecompile-cli --mcp-server-url` (alias: `--server-url`); `agentdecompile-server --mcp-server-url` (aliases: `--server-url`, `--backend-url`); `agentdecompile-proxy --mcp-server-url` |
+| `AGENT_DECOMPILE_MCP_SERVER_URL` | CLI connect mode target (`http(s)://host:port[/mcp/message]`). Skips local PyGhidra/JVM startup. | `mcp-agentdecompile --mcp-server-url` (alias: `--server-url`); `agentdecompile-cli --mcp-server-url` (alias: `--server-url`); `agentdecompile-server --mcp-server-url` |
 | `AGENT_DECOMPILE_PROJECT_PATH` | Path to a `.gpr` project file or directory for persistent project (CLI). | `agentdecompile-server --project-path` |
 | `AGENT_DECOMPILE_HOST` | Standalone headless MCP server bind host (default `127.0.0.1`; Docker commonly `0.0.0.0`). | `agentdecompile-server --host` |
 | `AGENT_DECOMPILE_PORT` | Standalone headless MCP server bind port (default `8080`). | `agentdecompile-server --port` |
-| `AGENT_DECOMPILE_SERVER_USERNAME` | Ghidra Server username (shared projects). | `agentdecompile-server --server-username`; `agentdecompile-cli --ghidra-server-username`; `agentdecompile-proxy --server-username` |
-| `AGENT_DECOMPILE_SERVER_PASSWORD` | Ghidra Server password (shared projects). | `agentdecompile-server --server-password`; `agentdecompile-cli --ghidra-server-password`; `agentdecompile-proxy --server-password` |
-| `AGENT_DECOMPILE_SERVER_HOST` | Ghidra Server host (reference). | `agentdecompile-server --server-host`; `agentdecompile-cli --ghidra-server-host`; `agentdecompile-proxy --server-host` |
-| `AGENT_DECOMPILE_SERVER_PORT` | Ghidra Server port (default 13100). | `agentdecompile-server --server-port`; `agentdecompile-cli --ghidra-server-port`; `agentdecompile-proxy --server-port` |
-| `AGENT_DECOMPILE_GHIDRA_SERVER_REPOSITORY` | Default Ghidra shared repository name for shared-server workflows. | `agentdecompile-server --ghidra-server-repository`; `agentdecompile-cli --ghidra-server-repository`; `agentdecompile-proxy --ghidra-server-repository` |
+| `AGENT_DECOMPILE_GHIDRA_SERVER_USERNAME` | Ghidra Server username (shared projects). | `agentdecompile-server --ghidra-server-username`; `agentdecompile-cli --ghidra-server-username` |
+| `AGENT_DECOMPILE_GHIDRA_SERVER_PASSWORD` | Ghidra Server password (shared projects). | `agentdecompile-server --ghidra-server-password`; `agentdecompile-cli --ghidra-server-password` |
+| `AGENT_DECOMPILE_GHIDRA_SERVER_HOST` | Ghidra Server host (reference). | `agentdecompile-server --ghidra-server-host`; `agentdecompile-cli --ghidra-server-host` |
+| `AGENT_DECOMPILE_GHIDRA_SERVER_PORT` | Ghidra Server port (default 13100). | `agentdecompile-server --ghidra-server-port`; `agentdecompile-cli --ghidra-server-port` |
+| `AGENT_DECOMPILE_GHIDRA_SERVER_REPOSITORY` | Default Ghidra shared repository name for shared-server workflows. | `agentdecompile-server --ghidra-server-repository`; `agentdecompile-cli --ghidra-server-repository` |
 
 ### Shared project authentication
 
