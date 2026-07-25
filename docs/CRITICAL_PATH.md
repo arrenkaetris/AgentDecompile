@@ -1,92 +1,85 @@
-# PE critical path (Phase 5b)
+# Recovery critical path
 
-Packed Windows PE targets (swkotor-class) use a **bounded checkpoint loop** inside `agentdecompile-reconstruct`. There is no separate `acquire` or `vacuum` CLI — use reconstruct flags instead.
+Packed Windows PE targets use a **bounded checkpoint loop** inside `agentdecompile-reconstruct`. There is no separate `acquire` or `vacuum` CLI — use reconstruct flags instead.
+
+ELF targets (format detected from the binary) use `.eh_frame` as the authoritative inventory denominator, then a single PyGhidra enrich+decompile session, optional reference-corpus naming, evidence-based module mapping, and native clang/objdiff verification.
 
 Run recovery from **AgentDecompile only**. Mizuchi is archived: [MIZUCHI_ARCHIVE.md](MIZUCHI_ARCHIVE.md).
 
 ## Pipeline
 
 ```mermaid
-
 flowchart LR
   A[prepare-analysis-image] --> B[inventory-binary]
   B --> C[discover-functions]
-  C --> D[generate-source-candidates]
+  C --> E0[enrich-decompile]
+  E0 --> D[generate-source-candidates]
   D --> E[synthesize-source-tasks]
 ```
 
-
-These five names are the only valid `--stop-after` values. After checkpoints you can run autonomous repair with:
+These names are the valid PE critical-path `--stop-after` checkpoints. After checkpoints you can run autonomous repair with:
 
 ```bash
-
 uv run agentdecompile-reconstruct <target> --work-dir <dir> --autonomous --autonomous-max-functions 1
 ```
-
 
 That is not a `--stop-after` stage and there is no standalone `vacuum` command.
 
 | Stage | Receipt | Purpose |
 |-------|---------|---------|
-| `prepare-analysis-image` | `analysis-target.json` | Steamless unpack, or record toolchain block |
-| `inventory-binary` | `binary-inventory.json` | Sections, imports, symbols |
+| `prepare-analysis-image` | `analysis-target.json` | Unpack when required, or record toolchain block |
+| `inventory-binary` | `binary-inventory.json` / function inventory | Sections, imports, symbols, FDE boundaries for ELF |
 | `discover-functions` | `function-candidates.json` | Function list (denominator for proof ladder) |
+| `enrich-decompile` | `facts/enrich-receipt.json` | PyGhidra names/types/modules before sourcegen (default on; `--skip-enrichment` to opt out) |
+| (post-enrich) | `facts/readability-repair-queue.json` | Advisory ranked queue of Port gate failures for MCP rename / re-enrich |
+| (report) | `facts/proof-target-queue.json` | Ranked unverified functions for objdiff proof scale-up (`functionsToNextRung` from `proof-ladder.json`) |
+| (autonomous) | `state/readability-repair-run.json` | MCP tool-seq execution when queue head lacks a source task; may unblock campaign after rename + enrich refresh |
+| (autonomous) | `state/agent-closure-run.json` | Context apply + symbol provenance stages before proof campaign |
+| (autonomous) | `state/context-apply-run.json` | MCP apply of ready `acquisition/propose-labels.json` rows |
+| (autonomous) | `state/near-miss-repair-run.json` | Bounded permuter pass after campaign near-miss (`sourceShapeSearch`) |
+| (autonomous) | `facts/symbol-provenance.json` | Advisory ELF DWARF function names for enrich (PE PDB deferred) |
+| (autonomous) | `state/mcp-tool-seq-last.json` | Last MCP tool-seq invocation debug receipt |
+| (autonomous) | `state/mismatch-class-last.json` | Latest objdiff mismatch class + routed playbook for near-miss repair |
+| (autonomous) | `state/proof-campaign.json` | Named outcome per proof-scale session: accepts, near-misses, budget-stop |
+| (autonomous) | `state/proof-campaign-loop.json` | Bounded multi-campaign summary when `--autonomous-max-campaigns` > 1 |
+| (autonomous) | `state/proof-campaign-history.jsonl` | One row per campaign iteration inside a loop |
 | `generate-source-candidates` | `source-generation/summary.json` | Decompiler-fact tasks |
 | `synthesize-source-tasks` | `source-synthesis/summary.json` | Compile + objdiff verification |
 
-## swkotor dump walkthrough
+## Generic dump walkthrough
 
-Work from the AgentDecompile repo root.
-
-Packed Steam builds need **Steamless** before stage 1. Default path: `target/steamless-release/extracted/Steamless.CLI.exe`. Override with `--steamless-cli`. Without it, stage 1 records `blocked:toolchain` (see [Soft-fail](#soft-fail-steamless--mono)).
-
-Example binary on the reference host:
-
-`/mnt/workspace/SteamLibrary/steamapps/common/swkotor/swkotor.exe`
+Work from the AgentDecompile repo root. Pass any PE or ELF path (or install directory). Profile work dirs are derived from binary format + stem unless you override `--profile`.
 
 ```bash
+TARGET=/path/to/game-or-tool/binary
+WORK=target/agentdecompile-reconstruct/example-run
+DUMP=target/source-dump
 
-SWKOTOR=/mnt/workspace/SteamLibrary/steamapps/common/swkotor/swkotor.exe
-WORK=target/agentdecompile-reconstruct/swkotor-dump-fastpath
-
-# 1) Unpack + inventory (once)
-uv run agentdecompile-reconstruct "$SWKOTOR" \
+# 1) Unpack/inventory (once)
+uv run agentdecompile-reconstruct "$TARGET" \
   --stop-after discover-functions \
   --work-dir "$WORK"
 
-# 2) Resume, match/synth, dump (MSVC via Wine)
-uv run agentdecompile-reconstruct "$SWKOTOR" \
+# 2) Resume, match/synth, dump
+uv run agentdecompile-reconstruct "$TARGET" \
   --resume \
   --work-dir "$WORK" \
-  --source-synthesis msvc \
-  --dump-source target/swkotor-source-dump \
-  --vc-root <msvc8> \
-  --source-synthesis-wineprefix <prefix>
+  --dump-source "$DUMP"
 
 # 3) Rebuild dump from existing receipts only
-uv run agentdecompile-reconstruct "$SWKOTOR" \
+uv run agentdecompile-reconstruct "$TARGET" \
   --dump-source-only \
-  --dump-source target/swkotor-source-dump \
-  --ghidra-facts target/swkotor-ghidra-facts-local.jsonl \
+  --dump-source "$DUMP" \
+  --ghidra-facts "$WORK/unpack/facts/function-facts.jsonl" \
   --work-dir "$WORK"
 
-# 4) If parallel Wine workers flake, retry with one worker
-uv run agentdecompile-reconstruct "$SWKOTOR" \
+# 4) Force rematch of cached zero-diff functions
+uv run agentdecompile-reconstruct "$TARGET" \
   --resume --work-dir "$WORK" \
-  --source-synthesis msvc \
-  --vc-root <msvc8> \
-  --source-synthesis-wineprefix <prefix> \
-  --workers 1
-
-# 5) Force rematch of cached zero-diff functions
-uv run agentdecompile-reconstruct "$SWKOTOR" \
-  --resume --work-dir "$WORK" \
-  --source-synthesis msvc \
   --force-rematch
 ```
 
-
-`--vc-root` and `--source-synthesis-wineprefix` apply when `--source-synthesis msvc` (default mode is `clang`). Dump-only runs do not need them.
+For PE/MSVC verification, pass `--vc-root` and `--source-synthesis-wineprefix` when using Wine/MSVC. ELF profiles default to native `clang` and do not require Wine.
 
 ### What the dump reads
 
@@ -95,30 +88,25 @@ uv run agentdecompile-reconstruct "$SWKOTOR" \
 **Fresh mode (default):**
 
 1. `<work-dir>/source-synthesis/{accepted,code-slice-matches,source-shape-matches}.jsonl`
-2. `<work-dir>/swkotor-*-matches/summary.jsonl` (only if this run wrote them under work-dir)
-3. Paths listed in `<work-dir>/export-summaries.txt` (one absolute `.jsonl` per line) — always accepted
-4. Facts only from work-dir (`source-generation/`, `acquisition/`, `facts/`, `batch-decompile/`) or explicit `--ghidra-facts`
+2. `<work-dir>/{trivial,reloc-wrapper}-matches/summary.jsonl` when present under this work dir
+3. Paths listed in `<work-dir>/export-summaries.txt` (one absolute `.jsonl` per line)
+4. Facts only from work-dir (`source-generation/`, `acquisition/`, `facts/`, `batch-decompile/`, `unpack/facts/`) or explicit `--ghidra-facts`
 
-When `state.json` (or `analysis-target.json`) carries an `analysisBinarySha256`, auto-discovered summaries/facts must include a matching `targetSha256` / `analysisBinarySha256` on at least one row. Unmarked or mismatched leftovers are skipped. Use `--dump-allow-leftovers`, explicit `--ghidra-facts`, or `export-summaries.txt` to opt in.
+When `state.json` (or `analysis-target.json`) carries an `analysisBinarySha256`, auto-discovered summaries/facts must include a matching digest on at least one row. Unmarked or mismatched leftovers are skipped. Use `--dump-allow-leftovers`, explicit `--ghidra-facts`, or `export-summaries.txt` to opt in.
 
 Wall times for pipeline stages and `dump-source` share `<work-dir>/stage-timings.json`.
 
 **Operator leftovers** (`--dump-allow-leftovers` or `--dump-source-only`):
 
-- Also auto-load `target/swkotor-*-matches/summary.jsonl` siblings and `target/swkotor-ghidra-merged-decomp.jsonl`
+- Also auto-load `target/*-trivial-matches/summary.jsonl`, `target/*-reloc-wrapper-matches/summary.jsonl`, and `target/*-ghidra-merged-decomp.jsonl` siblings
 - Digest gating is disabled
 
-Match rows should include `sourceText` and `sourceSha256`. The dump prefers embedded text so it does not open hundreds of `candidate.c` files. Path-only rows still parse for compatibility.
-
-**Layers:** `--dump-layers verified,port` (default) skips per-function `advisory/ghidra/` shards; add `advisory` when you want them. Fresh runs must produce decompile/match/synth in this execution — `--dump-source-only` / leftovers are not a shortcut for new proofs.
-
-Do not rely on Mizuchi paths. Copy receipts into the locations above or list them in `export-summaries.txt`.
+**Layers:** `--dump-layers verified,port` (default) skips per-function `advisory/ghidra/` shards; add `advisory` when you want them.
 
 ### Dump layout
 
 ```text
-
-target/swkotor-source-dump/
+target/source-dump/
   README.md
   MANIFEST.json
   CLAIMS.md
@@ -128,52 +116,44 @@ target/swkotor-source-dump/
   advisory/ghidra/       # Ghidra decomp — not proof
 ```
 
-
-**Reading order**
-
-- `Port/CODE/game/swmain/ghidra_decompiled.cpp` — main readable surface
-- `Port/CODE/**/matched_*.cpp` — objdiff-proven units (often small thunks)
-- `verified/` — proof archive; `advisory/ghidra/` — readability only
-
-### After a dump
-
-Exit code zero does not mean proofs were included. Check:
-
-1. `dump-source.json` / printed `summaries` lists the JSONL you expected
-2. `MANIFEST.json` has `matchedCount` / `verifiedShardCount` > 0 when you expected matches
-3. `rejectedByteEmitters` if you care about asm/incbin rejection
-4. `Port/CODE/.../ghidra_decompiled.cpp` has one module banner and one Authority banner per function
-
-`matchedCount == 0` with empty `summaries` means no proofs were in scope — not a successful match pass.
-
-See also `target/swkotor-source-dump/README.md`.
-
 ### Rules
 
-- Match cache skips rematch only on `(entry, sourceSha256)` hits. Changed source at the same entry always re-verifies.
+- Match cache skips rematch only on exact `(targetSha256, entry, sourceSha256, compilerProfile, compilerLane)` hits.
 - Do not rematch proven zero-diff functions unless you pass `--force-rematch`.
-- `--workers` parallelizes compile/objdiff. Shared `WINEPREFIX` can occasionally cause false mismatches (never false proofs). Use `--workers 1` to retry flaky functions.
 - Never promote inline asm, `_emit`, `.incbin`, or byte-copy sources into `verified/`.
+- Names, types, and module paths are advisory unless objdiff reports `differences==0`.
+
+## Proof-scale smoke (swkotor)
+
+Bounded live validation for the **1% proof ladder rung** on `swkotor.exe`. Requires a work dir that has completed through `report` (proof-target queue and proof-ladder receipts present). PE MSVC verification needs `--vc-root` and `--source-synthesis-wineprefix` when using Wine.
+
+```bash
+TARGET=/path/to/swkotor.exe
+WORK=target/agentdecompile-reconstruct/swkotor
+
+# Once per work dir (if not already at report)
+uv run agentdecompile-reconstruct "$TARGET" \
+  --work-dir "$WORK" \
+  --resume \
+  --stop-after report
+
+# Proof-scale smoke (adjust N/M to functionsToNextRung)
+uv run agentdecompile-reconstruct "$TARGET" \
+  --work-dir "$WORK" \
+  --resume \
+  --autonomous \
+  --autonomous-max-functions 5 \
+  --autonomous-max-campaigns 3 \
+  --workers 4
+```
+
+**Pass criteria (either):**
+
+1. **Accept** — `state/proof-campaign-loop.json` shows `totalAccepts > 0` and `verified/` gains objdiff-zero receipts; `proof-ladder.json` numerator increases.
+2. **Named terminal** — loop receipt `status` is one of `near-miss`, `readability-blocked`, `bridge-failed`, `empty-queue`, or `budget-stop`, with `claimBoundary` set and per-iteration rows in `state/proof-campaign-history.jsonl`.
+
+**Read after smoke:** `proof-ladder.json` (numerator, `functionsToNextRung`), `facts/proof-target-queue.json` (`nearMissRetryCount`, top entries with `nearMissBestDifference`), and `state/proof-campaign-loop.json` (`bestDifference`, `numeratorDelta`). Near-miss metadata never counts toward the numerator.
 
 ## Soft-fail (Steamless / mono)
 
-When unpack fails, `analysis-target.json` gets `status: blocked` and `terminalStatus: blocked:toolchain`. `critical-path.json` reports `readiness: blocked:toolchain`. Install Steamless at the default path or pass `--steamless-cli`.
-
-## Next actions
-
-`critical-path.json` → `nextActions` lists follow-ups the orchestrator will not run automatically:
-
-| Action | When ready |
-|--------|------------|
-| `synthesize-source-tasks` | Candidates exist; objdiff/clang or Wine toolchain available |
-| `vacuum-seed` | `source-generation/tasks.jsonl` exists — use `reconstruct --autonomous` |
-| `profile-corpus` | Verified examples under `<work-dir>/verified/` (run dir, not the public dump tree) |
-| `reloc-slice` | PE inventory + per-function object helpers |
-| `slice-verify` | ELF/Mach-O candidates; runs at `discover-functions` |
-| `apply-propose-labels` | Rows in `acquisition/propose-labels.json`; apply via MCP + conflict flow |
-
-Ready actions do not count toward the proof ladder — only objdiff accepts in receipts do.
-
-## Claims
-
-Critical-path readiness is orchestration metadata. Public claims stay on measured ladder rungs (1% / 5% / 20% of inventoried functions at objdiff 0). Do not say "90% recovered" without defining the claim class.
+When PE unpack fails, `analysis-target.json` gets `status: blocked` and `terminalStatus: blocked:toolchain`. Install Steamless at the default path or pass `--steamless-cli`.
