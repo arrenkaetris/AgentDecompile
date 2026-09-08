@@ -58,8 +58,8 @@ from agentdecompile_recovery.ghidra_db.program import (
 pytestmark = pytest.mark.unit
 
 ODYSSEY_GBF = Path("$HOME/Odyssey.rep/idata/00/~00000000.db/db.1.gbf")
-GHIDRA_GBF = Path(
-    "$HOME/Downloads/biodecompwarehouse/projects/agentdecompile.rep"
+GHIDRA_GBF = Path.home() / (
+    "biodecompwarehouse/projects/agentdecompile.rep"
     "/versioned/00/~00000000.db/db.1.gbf"
 )
 K1_GZF = Path("$HOME/Desktop/k1_win_gog_swkotor.exe.gzf")
