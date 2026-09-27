@@ -1,8 +1,16 @@
 # Recovery pipeline diagram (local, editable)
 
-One picture of everything the recovery pipeline is designed to do: the eight ordered
-stages, the five lanes that run concurrently beside them (identity fusion, cross-build export, runtime reuse, verification, distributed compute), the exhaustive resolution
+One picture of everything the recovery pipeline is designed to do: open/resume plus eight named
+stages with explicit feedback, the five lanes that run concurrently beside them (identity fusion, cross-build export, runtime reuse, verification, distributed compute), the bounded resolution
 ladders, the serialization locks, the export bundle, and the legend.
+
+The diagrams represent the [September 18–21 design baseline](../../plans/2026-09-27-weekend-design-scope.md)
+and its explicitly dated later refinements. Preserve stages 0–8 and lanes A–E;
+the September 22 execution/resilience/capability companions add views and contracts
+without retiring the weekend entity/export/workstation/distributed scope. The
+older pre-revision overview lacks lane E and must not replace the current version.
+Source and Documents overview hashes were rechecked during the September 27
+provenance audit; this authority correction does not require regenerating visuals.
 
 | File | What it is |
 |---|---|
@@ -21,3 +29,96 @@ xvfb-run -a drawio --no-sandbox -x -f png -o agentdecompile-recovery-pipeline.pn
 ```
 
 Both scripts are deterministic: the same source produces byte-identical output.
+
+
+## Contract revision — 2026-09-22
+
+The generator and editable outputs incorporate the supplied architecture review:
+validated linkable regions and early round trips; recovery/compilation/comparison
+units; incremental calibration; entity/variant/instance identity; compile-only
+candidate admission; continuous parity with optional reccmp/ReAgent evidence;
+known-build RVA-first resolution; operation-specific runtime capabilities; scoped
+cache invalidation and deterministic replay of recorded proposals/observations.
+Lane E from the newer repository diagram is retained. These are design targets,
+not assertions that all adapters or acceptance checks are already implemented.
+
+The [implementation plan](../../plans/2026-09-22-recovery-contracts-and-validation-plan.md)
+records planned backend work and future validation. Artifact generation/rendering
+is document authoring; design completion does not require a running workbench.
+The user-facing `$HOME/Documents/agentdecompile-pipeline.svg` is a copy
+of the current canonical SVG; its pre-revision content is preserved beside it as
+`agentdecompile-pipeline.pre-contract-revision-2026-09-22.svg`.
+
+## Execution and evidence companion — 2026-09-22
+
+[execution-contracts.svg](execution-contracts.svg), [editable draw.io](execution-contracts.drawio),
+and [PNG](execution-contracts.png) focus on the contracts that span lanes A–E.
+The source is [generate_execution_diagram.py](generate_execution_diagram.py).
+
+The companion shows task-specific admission, three independent binding proofs
+(bytes, identity, operation), short centralized acceptance, separate original-code
+and recovered-source capabilities, fencing versus resource quarantine, durable
+retry budgets, three progress measures, and conditional continuation. Its late-worker
+example names the expected future proof; that experiment is explicitly **NOT RUN**.
+Host-loss continuation requires a complete independent replica and capable worker.
+The overview retains all five lanes and now removes unconditional lease-loss,
+timeout-termination and result-exists acceptance claims from lane E.
+
+To regenerate the companion, run its authoring script, then use `svg_to_drawio.py`
+with `execution-contracts.svg` and `execution-contracts.drawio` as its arguments.
+Render either SVG with `rsvg-convert <input.svg> -o <output.png>`. These commands
+only create document artifacts; they do not exercise AgentDecompile.
+
+The companion distinguishes filesystem artifact preparation from the short database
+acceptance commit: validation/flush/rename precede the version/generation recheck and
+manifest-reference/ledger commit. Task completion requires its declared predicates.
+Representation totals are disjoint; evidence and operation capabilities may overlap.
+Admission includes capped aging and reservations; the detailed policy is specified
+in the [task and acceptance design](../../plans/2026-09-22-task-acceptance-and-continuation-design.md).
+
+## Prevention, containment and recovery companion
+
+The dated [cross-place admission detail](../../plans/2026-09-22-task-acceptance-and-continuation-design.md#cross-place-admission-and-recipient-candidates)
+adds a Mermaid view of the same candidate/acceptance boundary: standalone, watch
+and bulk producers share current source and recipient checks; immutable candidate
+publication precedes separate recipient verification and replacement. The
+[living ledger](../../plans/2026-09-27-implementation-progress-and-live-track.md#active-source-repair-cross-place-admission)
+records the September 27 source defect and in-progress repair. This detail does
+not claim that the legacy copy path already meets the diagram or replace lanes A–E.
+
+[resilience-contracts.svg](resilience-contracts.svg), [editable draw.io](resilience-contracts.drawio)
+and [PNG](resilience-contracts.png) show detect/classify → durable decision →
+repair/reroute/wait → independent acceptance → scoped resumption → preventive
+policy feedback. The source is [generate_resilience_diagram.py](generate_resilience_diagram.py).
+
+The companion names control-plane read-only behavior, resource quarantine, bounded
+retry accounting, exact wake conditions, no blind replay of unknown commands,
+and canary-driven policy rollback. A worked disconnect scenario states its future
+proof and is explicitly **NOT RUN**. Local single-host adoption reuses existing
+task/corpus contracts; distributed machinery is not a prerequisite.
+
+The [failure prevention and recovery plan](../../plans/2026-09-22-failure-prevention-and-recovery-contracts.md)
+is the detailed contract. Generate this companion using its authoring source, then
+convert with `svg_to_drawio.py` and render with `rsvg-convert` as above.
+
+## Autonomous capability product companion
+
+[autonomous-capabilities.svg](autonomous-capabilities.svg),
+[editable draw.io](autonomous-capabilities.drawio) and
+[PNG](autonomous-capabilities.png) connect the current reliability foundation to
+M1 effective scenarios, M2 generated operations, M3 F12 tooling, M4 creative
+projects, M5 supported checkpoints, M6 native host qualification and M7 assessed
+whole-game browser execution. The
+[product roadmap](../../plans/2026-09-22-autonomous-capability-product-roadmap.md)
+defines their acceptance boundaries.
+
+M0 is labeled **implemented foundation / partially verified**, with broader
+obligations and native live delivery explicitly open. M1–M7 remain future work.
+The shared workflow resolves evidence, admits deterministic decisions, executes
+isolated operations and accepts independent observations before continuation.
+Human input is reserved for genuine exceptions; unknown effects require
+reconciliation. Platform/browser investigation can proceed independently.
+
+The hand-authored SVG is the source of truth for this companion. Convert it with
+`svg_to_drawio.py` and render with `rsvg-convert` as above. XML, labels and rendered
+geometry were inspected; generating these artifacts does not exercise the product.
