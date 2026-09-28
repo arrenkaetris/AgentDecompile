@@ -1,0 +1,155 @@
+{
+ "build": "gog",
+ "va": 6340384,
+ "cacheName": "ComputeZValue",
+ "cacheSize": 59,
+ "source": {
+  "evidence": "$HOME/agentdecompile-deliverables/2026-09-27-tie-triage-w3/evidence.json",
+  "evidenceSha256": "0ce487c4ae54a43e6fb48b9c26efcb1186292705feae0646522395b6e2fe337a",
+  "jsonPath": "bodies['gog:0x60bf20'].independentDecode",
+  "handRowsPath": "handRows['gog:0x60bf20']"
+ },
+ "image": {
+  "imageSha256": "9c10e0450a6eeca417e036e3cde7474fed1f0a92aab018446d156944dea91435",
+  "va": 6340384,
+  "fileOffset": 2146080
+ },
+ "spanSha256": "978fd4cba2bafe163d128827337a8b5c65170f2a4b6d3fe64cf7fbf197197392",
+ "capstoneBanner": "capstone 5.0.7",
+ "instructions": [
+  {
+   "va": 6340384,
+   "hex": "a1fc397a00",
+   "text": "mov eax, dword ptr [0x7a39fc]"
+  },
+  {
+   "va": 6340389,
+   "hex": "8b4808",
+   "text": "mov ecx, dword ptr [eax + 8]"
+  },
+  {
+   "va": 6340392,
+   "hex": "85c9",
+   "text": "test ecx, ecx"
+  },
+  {
+   "va": 6340394,
+   "hex": "742c",
+   "text": "je 0x60bf58"
+  },
+  {
+   "va": 6340396,
+   "hex": "8b542404",
+   "text": "mov edx, dword ptr [esp + 4]"
+  },
+  {
+   "va": 6340400,
+   "hex": "56",
+   "text": "push esi"
+  },
+  {
+   "va": 6340401,
+   "hex": "8b74240c",
+   "text": "mov esi, dword ptr [esp + 0xc]"
+  },
+  {
+   "va": 6340405,
+   "hex": "6a01",
+   "text": "push 1"
+  },
+  {
+   "va": 6340407,
+   "hex": "c7460800000000",
+   "text": "mov dword ptr [esi + 8], 0"
+  },
+  {
+   "va": 6340414,
+   "hex": "8b0dfc397a00",
+   "text": "mov ecx, dword ptr [0x7a39fc]"
+  },
+  {
+   "va": 6340420,
+   "hex": "8b4908",
+   "text": "mov ecx, dword ptr [ecx + 8]"
+  },
+  {
+   "va": 6340423,
+   "hex": "56",
+   "text": "push esi"
+  },
+  {
+   "va": 6340424,
+   "hex": "81c20c010000",
+   "text": "add edx, 0x10c"
+  },
+  {
+   "va": 6340430,
+   "hex": "52",
+   "text": "push edx"
+  },
+  {
+   "va": 6340431,
+   "hex": "e8fc2aeaff",
+   "text": "call 0x4aea50"
+  },
+  {
+   "va": 6340436,
+   "hex": "d95e08",
+   "text": "fstp dword ptr [esi + 8]"
+  },
+  {
+   "va": 6340439,
+   "hex": "5e",
+   "text": "pop esi"
+  },
+  {
+   "va": 6340440,
+   "hex": "c21000",
+   "text": "ret 0x10"
+  }
+ ],
+ "handRows": [
+  {
+   "va": 6340384,
+   "hex": "a1fc397a00",
+   "meaning": "EAX = global; still in EAX on the early exit",
+   "cachedText": "MOV EAX,[AppManager]  ; -> AppManager (007a39fc)",
+   "imageVerified": true
+  },
+  {
+   "va": 6340405,
+   "hex": "6a01",
+   "meaning": "push 1",
+   "cachedText": "PUSH 0x1",
+   "imageVerified": true
+  },
+  {
+   "va": 6340407,
+   "hex": "c7460800000000",
+   "meaning": "zero [arg2+8]",
+   "cachedText": "MOV dword ptr [ESI + 0x8],0x0",
+   "imageVerified": true
+  },
+  {
+   "va": 6340424,
+   "hex": "81c20c010000",
+   "meaning": "arg1 + 0x10c",
+   "cachedText": "ADD EDX,0x10c",
+   "imageVerified": true
+  },
+  {
+   "va": 6340436,
+   "hex": "d95e08",
+   "meaning": "fstp [arg2+8]: result stored through arg2, not EAX",
+   "cachedText": "FSTP float ptr [ESI + 0x8]",
+   "imageVerified": true
+  },
+  {
+   "va": 6340440,
+   "hex": "c21000",
+   "meaning": "ret 0x10",
+   "cachedText": "RET 0x10",
+   "imageVerified": true
+  }
+ ]
+}
