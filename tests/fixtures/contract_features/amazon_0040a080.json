@@ -1,0 +1,164 @@
+{
+ "build": "amazon",
+ "va": 4235392,
+ "cacheName": "FUN_0040a080",
+ "cacheSize": 62,
+ "source": {
+  "evidence": "$HOME/agentdecompile-deliverables/2026-09-27-tie-triage/evidence.json",
+  "evidenceSha256": "8972699e1caa2213e2ce60c870b8acf683e19e31254ee6b517efb0622b73ca30",
+  "jsonPath": "bodies['amazon:0x40a080'].independentDecode",
+  "handRowsPath": "handRows['amazon:0x40a080']"
+ },
+ "image": {
+  "imageSha256": "0b6a2a7f8b4880a4986aecfe758a94b7b8fefec1cba4dac6fd06dda3ae0e7f3e",
+  "va": 4235392,
+  "fileOffset": 38016
+ },
+ "spanSha256": "866e7ec2cb4c7942ab5d5be56c0bb658021d8fec84d5d7e3988e69307cdd8381",
+ "capstoneBanner": "capstone 5.0.7",
+ "instructions": [
+  {
+   "va": 4235392,
+   "hex": "55",
+   "text": "push ebp"
+  },
+  {
+   "va": 4235393,
+   "hex": "8bec",
+   "text": "mov ebp, esp"
+  },
+  {
+   "va": 4235395,
+   "hex": "51",
+   "text": "push ecx"
+  },
+  {
+   "va": 4235396,
+   "hex": "6a00",
+   "text": "push 0"
+  },
+  {
+   "va": 4235398,
+   "hex": "8d45fc",
+   "text": "lea eax, [ebp - 4]"
+  },
+  {
+   "va": 4235401,
+   "hex": "c745fc00000000",
+   "text": "mov dword ptr [ebp - 4], 0"
+  },
+  {
+   "va": 4235408,
+   "hex": "50",
+   "text": "push eax"
+  },
+  {
+   "va": 4235409,
+   "hex": "6a00",
+   "text": "push 0"
+  },
+  {
+   "va": 4235411,
+   "hex": "6a5e",
+   "text": "push 0x5e"
+  },
+  {
+   "va": 4235413,
+   "hex": "ff1594348600",
+   "text": "call dword ptr [0x863494]"
+  },
+  {
+   "va": 4235419,
+   "hex": "85c0",
+   "text": "test eax, eax"
+  },
+  {
+   "va": 4235421,
+   "hex": "741b",
+   "text": "je 0x40a0ba"
+  },
+  {
+   "va": 4235423,
+   "hex": "8b45fc",
+   "text": "mov eax, dword ptr [ebp - 4]"
+  },
+  {
+   "va": 4235426,
+   "hex": "83f801",
+   "text": "cmp eax, 1"
+  },
+  {
+   "va": 4235429,
+   "hex": "7c13",
+   "text": "jl 0x40a0ba"
+  },
+  {
+   "va": 4235431,
+   "hex": "6a00",
+   "text": "push 0"
+  },
+  {
+   "va": 4235433,
+   "hex": "6a00",
+   "text": "push 0"
+  },
+  {
+   "va": 4235435,
+   "hex": "6a00",
+   "text": "push 0"
+  },
+  {
+   "va": 4235437,
+   "hex": "6a5d",
+   "text": "push 0x5d"
+  },
+  {
+   "va": 4235439,
+   "hex": "a3c4978f00",
+   "text": "mov dword ptr [0x8f97c4], eax"
+  },
+  {
+   "va": 4235444,
+   "hex": "ff1594348600",
+   "text": "call dword ptr [0x863494]"
+  },
+  {
+   "va": 4235450,
+   "hex": "8be5",
+   "text": "mov esp, ebp"
+  },
+  {
+   "va": 4235452,
+   "hex": "5d",
+   "text": "pop ebp"
+  },
+  {
+   "va": 4235453,
+   "hex": "c3",
+   "text": "ret"
+  }
+ ],
+ "handRows": [
+  {
+   "va": 4235395,
+   "hex": "51",
+   "meaning": "push ecx = local slot (extractor counts it as a 5th arg)",
+   "cachedText": "PUSH ECX",
+   "imageVerified": true
+  },
+  {
+   "va": 4235411,
+   "hex": "6a5e",
+   "meaning": "SPI 0x5e (get mouse trails)",
+   "cachedText": "PUSH 0x5e",
+   "imageVerified": true
+  },
+  {
+   "va": 4235437,
+   "hex": "6a5d",
+   "meaning": "SPI 0x5d (set mouse trails)",
+   "cachedText": "PUSH 0x5d",
+   "imageVerified": true
+  }
+ ]
+}

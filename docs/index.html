@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AgentDecompile — Connect AI to Ghidra</title>
+  <meta name="description" content="MCP server and CLI for Ghidra. Decompile, rename, trace, and recover source you can rebuild.">
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">AgentDecompile</p>
+        <h1>Connect AI to Ghidra</h1>
+        <p class="lede">
+          Run an MCP server that talks to your Ghidra project. List functions, decompile code, rename symbols, and recover source you can rebuild.
+        </p>
+        <div class="actions">
+          <a class="btn btn-primary" href="https://github.com/arrenkaetris/AgentDecompile#installation">Quick start</a>
+          <a class="btn btn-secondary" href="https://github.com/arrenkaetris/AgentDecompile/blob/master/USAGE.md">Usage guide</a>
+          <a class="btn btn-secondary" href="https://github.com/arrenkaetris/AgentDecompile/blob/master/TOOLS_LIST.md">Tool list</a>
+        </div>
+      </div>
+      <aside class="card">
+        <h2>Start here</h2>
+        <ul>
+          <li><a href="https://github.com/arrenkaetris/AgentDecompile/blob/master/README.md">README</a> — install and three start paths</li>
+          <li><a href="https://github.com/arrenkaetris/AgentDecompile/blob/master/USAGE.md">USAGE</a> — CLI and HTTP examples</li>
+          <li><a href="https://github.com/arrenkaetris/AgentDecompile/blob/master/docs/CORPUS_PIPELINE.md">CORPUS_PIPELINE</a> — multi-binary default</li>
+          <li><a href="https://github.com/arrenkaetris/AgentDecompile/blob/master/docs/CRITICAL_PATH.md">CRITICAL_PATH</a> — single-binary reconstruct</li>
+          <li><a href="https://github.com/arrenkaetris/AgentDecompile/blob/master/docs/INDEX.md">Doc index</a> — full map of guides</li>
+          <li><a href="https://github.com/arrenkaetris/AgentDecompile/blob/master/TOOLS_LIST.md">TOOLS_LIST</a> — tool parameters</li>
+        </ul>
+      </aside>
+    </header>
+
+    <main>
+    <section class="grid">
+      <article class="card">
+        <h3>Analyze with agents</h3>
+        <p>
+          MCP tools read live Ghidra state (functions, xrefs, memory, decompilation) instead of guessing from file names.
+        </p>
+      </article>
+      <article class="card">
+        <h3>Recover rebuildable C</h3>
+        <p>
+          The reconstruct pipeline only promotes functions that compile and pass objdiff with zero differences. Everything else stays in advisory folders with honest labels.
+        </p>
+      </article>
+      <article class="card">
+        <h3>Run your way</h3>
+        <p>
+          Stdio for desktop MCP clients, HTTP at <code>/mcp</code> for scripts and remote use, optional browser UI when you start the server locally.
+        </p>
+      </article>
+    </section>
+    </main>
+
+    <footer>
+      <p>
+        Source and full docs live on
+        <a href="https://github.com/arrenkaetris/AgentDecompile">GitHub</a>.
+        Licensed under AGPL-3.0.
+      </p>
+    </footer>
+  </div>
+</body>
+</html>
