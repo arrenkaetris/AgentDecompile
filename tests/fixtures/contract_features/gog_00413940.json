@@ -1,0 +1,387 @@
+{
+ "build": "gog",
+ "va": 4274496,
+ "cacheName": "SkipNewLines",
+ "cacheSize": 153,
+ "source": {
+  "evidence": "$HOME/agentdecompile-deliverables/2026-09-27-tie-triage/evidence.json",
+  "evidenceSha256": "8972699e1caa2213e2ce60c870b8acf683e19e31254ee6b517efb0622b73ca30",
+  "jsonPath": "bodies['gog:0x413940'].independentDecode",
+  "handRowsPath": "handRows['gog:0x413940']"
+ },
+ "image": {
+  "imageSha256": "9c10e0450a6eeca417e036e3cde7474fed1f0a92aab018446d156944dea91435",
+  "va": 4274496,
+  "fileOffset": 80192
+ },
+ "spanSha256": "f27861e43344a8049802af5ed0a8a2a7142c6f16b6f734d172254699d8026261",
+ "capstoneBanner": "capstone 5.0.7",
+ "instructions": [
+  {
+   "va": 4274496,
+   "hex": "8b442404",
+   "text": "mov eax, dword ptr [esp + 4]"
+  },
+  {
+   "va": 4274500,
+   "hex": "53",
+   "text": "push ebx"
+  },
+  {
+   "va": 4274501,
+   "hex": "55",
+   "text": "push ebp"
+  },
+  {
+   "va": 4274502,
+   "hex": "8b28",
+   "text": "mov ebp, dword ptr [eax]"
+  },
+  {
+   "va": 4274504,
+   "hex": "56",
+   "text": "push esi"
+  },
+  {
+   "va": 4274505,
+   "hex": "57",
+   "text": "push edi"
+  },
+  {
+   "va": 4274506,
+   "hex": "8b7c2418",
+   "text": "mov edi, dword ptr [esp + 0x18]"
+  },
+  {
+   "va": 4274510,
+   "hex": "8b1f",
+   "text": "mov ebx, dword ptr [edi]"
+  },
+  {
+   "va": 4274512,
+   "hex": "33f6",
+   "text": "xor esi, esi"
+  },
+  {
+   "va": 4274514,
+   "hex": "33c9",
+   "text": "xor ecx, ecx"
+  },
+  {
+   "va": 4274516,
+   "hex": "85db",
+   "text": "test ebx, ebx"
+  },
+  {
+   "va": 4274518,
+   "hex": "8bc5",
+   "text": "mov eax, ebp"
+  },
+  {
+   "va": 4274520,
+   "hex": "7666",
+   "text": "jbe 0x4139c0"
+  },
+  {
+   "va": 4274522,
+   "hex": "8d9b00000000",
+   "text": "lea ebx, [ebx]"
+  },
+  {
+   "va": 4274528,
+   "hex": "8a10",
+   "text": "mov dl, byte ptr [eax]"
+  },
+  {
+   "va": 4274530,
+   "hex": "80fa0a",
+   "text": "cmp dl, 0xa"
+  },
+  {
+   "va": 4274533,
+   "hex": "740f",
+   "text": "je 0x413976"
+  },
+  {
+   "va": 4274535,
+   "hex": "80fa0d",
+   "text": "cmp dl, 0xd"
+  },
+  {
+   "va": 4274538,
+   "hex": "740a",
+   "text": "je 0x413976"
+  },
+  {
+   "va": 4274540,
+   "hex": "80fa20",
+   "text": "cmp dl, 0x20"
+  },
+  {
+   "va": 4274543,
+   "hex": "7405",
+   "text": "je 0x413976"
+  },
+  {
+   "va": 4274545,
+   "hex": "80fa09",
+   "text": "cmp dl, 9"
+  },
+  {
+   "va": 4274548,
+   "hex": "754a",
+   "text": "jne 0x4139c0"
+  },
+  {
+   "va": 4274550,
+   "hex": "3bcb",
+   "text": "cmp ecx, ebx"
+  },
+  {
+   "va": 4274552,
+   "hex": "8bf1",
+   "text": "mov esi, ecx"
+  },
+  {
+   "va": 4274554,
+   "hex": "7318",
+   "text": "jae 0x413994"
+  },
+  {
+   "va": 4274556,
+   "hex": "8d642400",
+   "text": "lea esp, [esp]"
+  },
+  {
+   "va": 4274560,
+   "hex": "8a08",
+   "text": "mov cl, byte ptr [eax]"
+  },
+  {
+   "va": 4274562,
+   "hex": "80f90a",
+   "text": "cmp cl, 0xa"
+  },
+  {
+   "va": 4274565,
+   "hex": "7405",
+   "text": "je 0x41398c"
+  },
+  {
+   "va": 4274567,
+   "hex": "80f90d",
+   "text": "cmp cl, 0xd"
+  },
+  {
+   "va": 4274570,
+   "hex": "7508",
+   "text": "jne 0x413994"
+  },
+  {
+   "va": 4274572,
+   "hex": "8b0f",
+   "text": "mov ecx, dword ptr [edi]"
+  },
+  {
+   "va": 4274574,
+   "hex": "40",
+   "text": "inc eax"
+  },
+  {
+   "va": 4274575,
+   "hex": "46",
+   "text": "inc esi"
+  },
+  {
+   "va": 4274576,
+   "hex": "3bf1",
+   "text": "cmp esi, ecx"
+  },
+  {
+   "va": 4274578,
+   "hex": "72ec",
+   "text": "jb 0x413980"
+  },
+  {
+   "va": 4274580,
+   "hex": "3bf3",
+   "text": "cmp esi, ebx"
+  },
+  {
+   "va": 4274582,
+   "hex": "8bce",
+   "text": "mov ecx, esi"
+  },
+  {
+   "va": 4274584,
+   "hex": "731a",
+   "text": "jae 0x4139b4"
+  },
+  {
+   "va": 4274586,
+   "hex": "8d9b00000000",
+   "text": "lea ebx, [ebx]"
+  },
+  {
+   "va": 4274592,
+   "hex": "8a10",
+   "text": "mov dl, byte ptr [eax]"
+  },
+  {
+   "va": 4274594,
+   "hex": "80fa20",
+   "text": "cmp dl, 0x20"
+  },
+  {
+   "va": 4274597,
+   "hex": "7405",
+   "text": "je 0x4139ac"
+  },
+  {
+   "va": 4274599,
+   "hex": "80fa09",
+   "text": "cmp dl, 9"
+  },
+  {
+   "va": 4274602,
+   "hex": "7508",
+   "text": "jne 0x4139b4"
+  },
+  {
+   "va": 4274604,
+   "hex": "8b17",
+   "text": "mov edx, dword ptr [edi]"
+  },
+  {
+   "va": 4274606,
+   "hex": "40",
+   "text": "inc eax"
+  },
+  {
+   "va": 4274607,
+   "hex": "41",
+   "text": "inc ecx"
+  },
+  {
+   "va": 4274608,
+   "hex": "3bca",
+   "text": "cmp ecx, edx"
+  },
+  {
+   "va": 4274610,
+   "hex": "72ec",
+   "text": "jb 0x4139a0"
+  },
+  {
+   "va": 4274612,
+   "hex": "3bcb",
+   "text": "cmp ecx, ebx"
+  },
+  {
+   "va": 4274614,
+   "hex": "7406",
+   "text": "je 0x4139be"
+  },
+  {
+   "va": 4274616,
+   "hex": "3b37",
+   "text": "cmp esi, dword ptr [edi]"
+  },
+  {
+   "va": 4274618,
+   "hex": "72a4",
+   "text": "jb 0x413960"
+  },
+  {
+   "va": 4274620,
+   "hex": "eb02",
+   "text": "jmp 0x4139c0"
+  },
+  {
+   "va": 4274622,
+   "hex": "8bf1",
+   "text": "mov esi, ecx"
+  },
+  {
+   "va": 4274624,
+   "hex": "8b4c2414",
+   "text": "mov ecx, dword ptr [esp + 0x14]"
+  },
+  {
+   "va": 4274628,
+   "hex": "03ee",
+   "text": "add ebp, esi"
+  },
+  {
+   "va": 4274630,
+   "hex": "8929",
+   "text": "mov dword ptr [ecx], ebp"
+  },
+  {
+   "va": 4274632,
+   "hex": "2937",
+   "text": "sub dword ptr [edi], esi"
+  },
+  {
+   "va": 4274634,
+   "hex": "5f",
+   "text": "pop edi"
+  },
+  {
+   "va": 4274635,
+   "hex": "33d2",
+   "text": "xor edx, edx"
+  },
+  {
+   "va": 4274637,
+   "hex": "3bd6",
+   "text": "cmp edx, esi"
+  },
+  {
+   "va": 4274639,
+   "hex": "5e",
+   "text": "pop esi"
+  },
+  {
+   "va": 4274640,
+   "hex": "1bc0",
+   "text": "sbb eax, eax"
+  },
+  {
+   "va": 4274642,
+   "hex": "5d",
+   "text": "pop ebp"
+  },
+  {
+   "va": 4274643,
+   "hex": "f7d8",
+   "text": "neg eax"
+  },
+  {
+   "va": 4274645,
+   "hex": "5b",
+   "text": "pop ebx"
+  },
+  {
+   "va": 4274646,
+   "hex": "c20800",
+   "text": "ret 8"
+  }
+ ],
+ "handRows": [
+  {
+   "va": 4274624,
+   "hex": "8b4c2414",
+   "meaning": "ECX loaded from a stack arg, never from entry ECX",
+   "cachedText": "MOV ECX,dword ptr [ESP + param_1]",
+   "imageVerified": true
+  },
+  {
+   "va": 4274646,
+   "hex": "c20800",
+   "meaning": "ret 8",
+   "cachedText": "RET 0x8",
+   "imageVerified": true
+  }
+ ]
+}
