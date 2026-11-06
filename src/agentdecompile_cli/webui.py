@@ -27,10 +27,12 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from mcp import types
+
 from agentdecompile_cli.executor import normalize_backend_url
 from agentdecompile_cli.local_backend import LocalToolBackend
 from agentdecompile_cli.mcp_server import prompt_providers
-from agentdecompile_cli.mcp_server.server import _build_tool_reference_payload
+from agentdecompile_cli.mcp_server.server import build_tool_reference_payload
 
 logger = logging.getLogger(__name__)
 
@@ -54,7 +56,7 @@ WEBUI_ENABLED_ENV_VARS: tuple[str, ...] = (
     "AGENT_DECOMPILE_WEBUI",
     "AGENTDECOMPILE_WEBUI",
 )
-_REPO_DOC_ROOT = "https://github.com/bolabaden/AgentDecompile/blob/master"
+_REPO_DOC_ROOT = "https://github.com/arrenkaetris/AgentDecompile/blob/master"
 _GHIDRA_API_ROOT = "https://ghidra.re/ghidra_docs/api"
 _JAVA_API_ROOT = "https://docs.oracle.com/en/java/javase/21/docs/api"
 _FALSY_VALUES = {"0", "false", "no", "off"}
@@ -138,27 +140,32 @@ def _docs_hub() -> dict[str, Any]:
             {
                 "title": "README",
                 "url": f"{_REPO_DOC_ROOT}/README.md",
-                "description": "Project overview, runtime surfaces, environment variables, and entry points.",
+                "description": "Install, transports, env vars, and entry points.",
             },
             {
                 "title": "USAGE",
                 "url": f"{_REPO_DOC_ROOT}/USAGE.md",
-                "description": "CLI, server, and HTTP usage patterns with validated examples.",
+                "description": "CLI and HTTP examples you can copy and run.",
             },
             {
-                "title": "MCP Usage",
-                "url": f"{_REPO_DOC_ROOT}/docs/MCP_AGENTDECOMPILE_USAGE.md",
-                "description": "MCP transport notes, profiles, and client integration guidance.",
+                "title": "Hero copy",
+                "url": f"{_REPO_DOC_ROOT}/docs/HERO.md",
+                "description": "Plain-language intro used on the site and README.",
+            },
+            {
+                "title": "Critical path",
+                "url": f"{_REPO_DOC_ROOT}/docs/CRITICAL_PATH.md",
+                "description": "Source recovery walkthrough with reconstruct flags.",
             },
             {
                 "title": "PyGhidra API Reference",
                 "url": f"{_REPO_DOC_ROOT}/docs/PyGhidra_API_Reference.md",
-                "description": "Reference map for PyGhidra, GhidraScript, and embedded automation APIs.",
+                "description": "PyGhidra, GhidraScript, and automation API map.",
             },
             {
                 "title": "Shared Project CLI",
                 "url": f"{_REPO_DOC_ROOT}/docs/SharedProjectCLI.md",
-                "description": "Shared-project checkout, sync, and repository workflow details.",
+                "description": "Checkout, sync, and shared-repository workflows.",
             },
         ],
         "ghidra": [
@@ -508,32 +515,6 @@ class PromptRenderRequest(BaseModel):
     arguments: dict[str, Any] = Field(default_factory=dict)
 
 
-class _FormatDict(dict[str, Any]):
-    def __missing__(self, key: str) -> str:
-        return ""
-
-
-def _prompt_render_args(prompt_name: str, arguments: dict[str, Any]) -> dict[str, Any]:
-    rendered = dict(arguments or {})
-    keywords = (rendered.get("search_keywords") or "").strip()
-    rendered.setdefault("program_path", "(current project)")
-    rendered.setdefault("source_program_path", rendered.get("program_path", "(current project)"))
-    rendered.setdefault("target_program_path", "(target binary)")
-    rendered.setdefault("analysis_target", "reverse engineering target")
-    rendered.setdefault("prior_function_list", "")
-    rendered.setdefault("max_iterations", rendered.get("max_iterations") or 3)
-    rendered.setdefault("category_path", f"/RE_Analysis/{str(rendered['analysis_target']).replace(' ', '')}")
-    rendered.setdefault("bookmark_category", str(rendered["analysis_target"]).replace(" ", ""))
-    rendered.setdefault(
-        "keyword_clause",
-        f" using these keywords: {keywords}" if keywords else "",
-    )
-    if prompt_name == "re-bridge-builder":
-        rendered.setdefault("source_program_path", rendered.get("source_program_path") or "(source binary)")
-        rendered.setdefault("target_program_path", rendered.get("target_program_path") or "(target binary)")
-    return rendered
-
-
 def create_app(config: WebUiConfig, backend: WebUiBackend | None = None) -> FastAPI:
     assets = _asset_dir()
     app_state: dict[str, Any] = {"backend": backend, "config": config}
@@ -591,7 +572,7 @@ def create_app(config: WebUiConfig, backend: WebUiBackend | None = None) -> Fast
                 "advertisedToolCount": len(live_tools),
                 "openPrograms": await _backend().get_open_programs(),
             },
-            "reference": _build_tool_reference_payload(),
+            "reference": build_tool_reference_payload(),
             "prompts": _serialize_prompt_messages(),
             "docs": _docs_hub(),
             "api": {
@@ -608,7 +589,7 @@ def create_app(config: WebUiConfig, backend: WebUiBackend | None = None) -> Fast
 
     @app.get("/api/tool-reference")
     async def tool_reference() -> dict[str, Any]:
-        return _build_tool_reference_payload()
+        return build_tool_reference_payload()
 
     @app.get("/api/tools")
     async def tools() -> dict[str, Any]:
@@ -631,15 +612,29 @@ def create_app(config: WebUiConfig, backend: WebUiBackend | None = None) -> Fast
 
     @app.post("/api/prompts/render")
     async def render_prompt(request: PromptRenderRequest) -> dict[str, Any]:
-        prompt_defs = {prompt["name"]: prompt for prompt in _serialize_prompt_messages()}
-        prompt_def = prompt_defs.get(request.name)
-        if prompt_def is None:
-            raise HTTPException(status_code=404, detail=f"Unknown prompt: {request.name}")
-        render_args = _prompt_render_args(request.name, dict(request.arguments or {}))
-        messages = []
-        for message in prompt_def.get("messages", []):
-            text = str(message.get("text", "")).format_map(_FormatDict(render_args))
-            messages.append({"role": message.get("role", "user"), "text": text})
+        from agentdecompile_cli.mcp_server.session_context import get_current_mcp_session_id
+
+        session_id = get_current_mcp_session_id()
+        try:
+            result = prompt_providers.get_prompt(
+                request.name,
+                dict(request.arguments or {}),
+                session_id=session_id,
+            )
+        except ValueError as exc:
+            detail = str(exc)
+            status_code = 404 if detail.startswith("Unknown prompt:") else 400
+            raise HTTPException(status_code=status_code, detail=detail) from exc
+        render_args = prompt_providers.build_prompt_render_args(
+            request.name,
+            dict(request.arguments or {}),
+            session_id=session_id,
+        )
+        messages = [
+            {"role": message.role, "text": message.content.text}
+            for message in result.messages
+            if isinstance(message.content, types.TextContent)
+        ]
         return {
             "name": request.name,
             "arguments": render_args,
