@@ -1,0 +1,370 @@
+{
+ "build": "gog",
+ "cacheName": "operator=",
+ "cacheSize": 81,
+ "capstoneBanner": "capstone 5.0.7 ",
+ "capstoneRows": [
+  {
+   "hex": "57",
+   "text": "push edi",
+   "va": 4489120
+  },
+  {
+   "hex": "8bf9",
+   "text": "mov edi, ecx",
+   "va": 4489121
+  },
+  {
+   "hex": "8b07",
+   "text": "mov eax, dword ptr [edi]",
+   "va": 4489123
+  },
+  {
+   "hex": "85c0",
+   "text": "test eax, eax",
+   "va": 4489125
+  },
+  {
+   "hex": "7409",
+   "text": "je 0x447fb2",
+   "va": 4489127
+  },
+  {
+   "hex": "57",
+   "text": "push edi",
+   "va": 4489129
+  },
+  {
+   "hex": "8d4804",
+   "text": "lea ecx, [eax + 4]",
+   "va": 4489130
+  },
+  {
+   "hex": "e8ced0ffff",
+   "text": "call 0x445080",
+   "va": 4489133
+  },
+  {
+   "hex": "8b442408",
+   "text": "mov eax, dword ptr [esp + 8]",
+   "va": 4489138
+  },
+  {
+   "hex": "85c0",
+   "text": "test eax, eax",
+   "va": 4489142
+  },
+  {
+   "hex": "8907",
+   "text": "mov dword ptr [edi], eax",
+   "va": 4489144
+  },
+  {
+   "hex": "742f",
+   "text": "je 0x447feb",
+   "va": 4489146
+  },
+  {
+   "hex": "8b4808",
+   "text": "mov ecx, dword ptr [eax + 8]",
+   "va": 4489148
+  },
+  {
+   "hex": "56",
+   "text": "push esi",
+   "va": 4489151
+  },
+  {
+   "hex": "8d7004",
+   "text": "lea esi, [eax + 4]",
+   "va": 4489152
+  },
+  {
+   "hex": "8b4608",
+   "text": "mov eax, dword ptr [esi + 8]",
+   "va": 4489155
+  },
+  {
+   "hex": "3bc8",
+   "text": "cmp ecx, eax",
+   "va": 4489158
+  },
+  {
+   "hex": "7515",
+   "text": "jne 0x447fdf",
+   "va": 4489160
+  },
+  {
+   "hex": "85c0",
+   "text": "test eax, eax",
+   "va": 4489162
+  },
+  {
+   "hex": "7404",
+   "text": "je 0x447fd2",
+   "va": 4489164
+  },
+  {
+   "hex": "03c0",
+   "text": "add eax, eax",
+   "va": 4489166
+  },
+  {
+   "hex": "eb05",
+   "text": "jmp 0x447fd7",
+   "va": 4489168
+  },
+  {
+   "hex": "b808000000",
+   "text": "mov eax, 8",
+   "va": 4489170
+  },
+  {
+   "hex": "50",
+   "text": "push eax",
+   "va": 4489175
+  },
+  {
+   "hex": "8bce",
+   "text": "mov ecx, esi",
+   "va": 4489176
+  },
+  {
+   "hex": "e8e1831900",
+   "text": "call 0x5e03c0",
+   "va": 4489178
+  },
+  {
+   "hex": "8b4604",
+   "text": "mov eax, dword ptr [esi + 4]",
+   "va": 4489183
+  },
+  {
+   "hex": "8b0e",
+   "text": "mov ecx, dword ptr [esi]",
+   "va": 4489186
+  },
+  {
+   "hex": "893c81",
+   "text": "mov dword ptr [ecx + eax*4], edi",
+   "va": 4489188
+  },
+  {
+   "hex": "ff4604",
+   "text": "inc dword ptr [esi + 4]",
+   "va": 4489191
+  },
+  {
+   "hex": "5e",
+   "text": "pop esi",
+   "va": 4489194
+  },
+  {
+   "hex": "8bc7",
+   "text": "mov eax, edi",
+   "va": 4489195
+  },
+  {
+   "hex": "5f",
+   "text": "pop edi",
+   "va": 4489197
+  },
+  {
+   "hex": "c20400",
+   "text": "ret 4",
+   "va": 4489198
+  }
+ ],
+ "effectTable": {
+  "callees": "GOG remove 0x445080, allocate 0x5e03c0",
+  "eaxAtRet": "M (@0x447feb)",
+  "nListBase": "N+4 (@0x447fc0)",
+  "receiver": "M (mov edi,ecx @0x447fa1)",
+  "removeThisOffset": "O+4 (@0x447faa)",
+  "retImm": "ret 4"
+ },
+ "image": {
+  "fileOffset": 294816,
+  "imageSha256": "9c10e0450a6eeca417e036e3cde7474fed1f0a92aab018446d156944dea91435"
+ },
+ "instructions": [
+  {
+   "hex": "57",
+   "text": "PUSH EDI",
+   "va": 4489120
+  },
+  {
+   "hex": "8bf9",
+   "text": "MOV EDI,ECX",
+   "va": 4489121
+  },
+  {
+   "hex": "8b07",
+   "text": "MOV EAX,dword ptr [EDI]",
+   "va": 4489123
+  },
+  {
+   "hex": "85c0",
+   "text": "TEST EAX,EAX",
+   "va": 4489125
+  },
+  {
+   "hex": "7409",
+   "text": "JZ LAB_00447fb2  ; -> LAB_00447fb2 (00447fb2)",
+   "va": 4489127
+  },
+  {
+   "hex": "57",
+   "text": "PUSH EDI",
+   "va": 4489129
+  },
+  {
+   "hex": "8d4804",
+   "text": "LEA ECX,[EAX + 0x4]",
+   "va": 4489130
+  },
+  {
+   "hex": "e8ced0ffff",
+   "text": "CALL CExoArrayList::Remove  ; -> CExoArrayList::Remove (00445080)",
+   "va": 4489133
+  },
+  {
+   "hex": "8b442408",
+   "text": "MOV EAX,dword ptr [ESP + param_1]",
+   "va": 4489138
+  },
+  {
+   "hex": "85c0",
+   "text": "TEST EAX,EAX",
+   "va": 4489142
+  },
+  {
+   "hex": "8907",
+   "text": "MOV dword ptr [EDI],EAX",
+   "va": 4489144
+  },
+  {
+   "hex": "742f",
+   "text": "JZ LAB_00447feb  ; -> LAB_00447feb (00447feb)",
+   "va": 4489146
+  },
+  {
+   "hex": "8b4808",
+   "text": "MOV ECX,dword ptr [EAX + 0x8]",
+   "va": 4489148
+  },
+  {
+   "hex": "56",
+   "text": "PUSH ESI",
+   "va": 4489151
+  },
+  {
+   "hex": "8d7004",
+   "text": "LEA ESI,[EAX + 0x4]",
+   "va": 4489152
+  },
+  {
+   "hex": "8b4608",
+   "text": "MOV EAX,dword ptr [ESI + 0x8]",
+   "va": 4489155
+  },
+  {
+   "hex": "3bc8",
+   "text": "CMP ECX,EAX",
+   "va": 4489158
+  },
+  {
+   "hex": "7515",
+   "text": "JNZ LAB_00447fdf  ; -> LAB_00447fdf (00447fdf)",
+   "va": 4489160
+  },
+  {
+   "hex": "85c0",
+   "text": "TEST EAX,EAX",
+   "va": 4489162
+  },
+  {
+   "hex": "7404",
+   "text": "JZ LAB_00447fd2  ; -> LAB_00447fd2 (00447fd2)",
+   "va": 4489164
+  },
+  {
+   "hex": "03c0",
+   "text": "ADD EAX,EAX",
+   "va": 4489166
+  },
+  {
+   "hex": "eb05",
+   "text": "JMP LAB_00447fd7  ; -> LAB_00447fd7 (00447fd7)",
+   "va": 4489168
+  },
+  {
+   "hex": "b808000000",
+   "text": "MOV EAX,0x8",
+   "va": 4489170
+  },
+  {
+   "hex": "50",
+   "text": "PUSH EAX",
+   "va": 4489175
+  },
+  {
+   "hex": "8bce",
+   "text": "MOV ECX,ESI",
+   "va": 4489176
+  },
+  {
+   "hex": "e8e1831900",
+   "text": "CALL CExoArrayList::Allocate  ; -> CExoArrayList::Allocate (005e03c0)",
+   "va": 4489178
+  },
+  {
+   "hex": "8b4604",
+   "text": "MOV EAX,dword ptr [ESI + 0x4]",
+   "va": 4489183
+  },
+  {
+   "hex": "8b0e",
+   "text": "MOV ECX,dword ptr [ESI]",
+   "va": 4489186
+  },
+  {
+   "hex": "893c81",
+   "text": "MOV dword ptr [ECX + EAX*0x4],EDI",
+   "va": 4489188
+  },
+  {
+   "hex": "ff4604",
+   "text": "INC dword ptr [ESI + 0x4]",
+   "va": 4489191
+  },
+  {
+   "hex": "5e",
+   "text": "POP ESI",
+   "va": 4489194
+  },
+  {
+   "hex": "8bc7",
+   "text": "MOV EAX,EDI",
+   "va": 4489195
+  },
+  {
+   "hex": "5f",
+   "text": "POP EDI",
+   "va": 4489197
+  },
+  {
+   "hex": "c20400",
+   "text": "RET 0x4",
+   "va": 4489198
+  }
+ ],
+ "source": {
+  "evidence": "$HOME/agentdecompile-deliverables/2026-09-27-contract-pairing/evidence.json",
+  "evidenceSha256": "0d9974efa803a3d9156e2897d68f9d3b8cee85850e3c15ea73846b45dbbb530c",
+  "jsonPath": "bodies.a"
+ },
+ "spanHex": "578bf98b0785c07409578d4804e8ced0ffff8b44240885c08907742f8b4808568d70048b46083bc8751585c0740403c0eb05b808000000508bcee8e18319008b46048b0e893c81ff46045e8bc75fc20400",
+ "spanSha256": "0dd905ee0f6435c8e490ce3f8cfc94b4c03f380a7b67b1c6b4a3b01f28850c44",
+ "va": 4489120
+}

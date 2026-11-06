@@ -82,9 +82,15 @@ The dated [cross-place admission detail](../../plans/2026-09-22-task-acceptance-
 adds a Mermaid view of the same candidate/acceptance boundary: standalone, watch
 and bulk producers share current source and recipient checks; immutable candidate
 publication precedes separate recipient verification and replacement. The
-[living ledger](../../plans/2026-09-27-implementation-progress-and-live-track.md#active-source-repair-cross-place-admission)
+[living ledger](../../plans/2026-09-27-implementation-progress-and-live-track.md#accepted-admission-active-implementation-cross-place-continuation)
 records the September 27 source defect and in-progress repair. This detail does
 not claim that the legacy copy path already meets the diagram or replace lanes A–E.
+
+The [match-review acceptance detail](../../plans/2026-09-22-task-acceptance-and-continuation-design.md#match-review-decisions-against-the-observed-basis)
+adds the coherent read → observed decision → atomic validation/audit path and its
+stale/refetch branch. It supports U17/U106/U109 without replacing their full evidence
+and Compare requirements. Review remains an optional override while other work
+advances; this detail is not a claim of installed or live consumer qualification.
 
 [resilience-contracts.svg](resilience-contracts.svg), [editable draw.io](resilience-contracts.drawio)
 and [PNG](resilience-contracts.png) show detect/classify → durable decision →
@@ -122,3 +128,47 @@ reconciliation. Platform/browser investigation can proceed independently.
 The hand-authored SVG is the source of truth for this companion. Convert it with
 `svg_to_drawio.py` and render with `rsvg-convert` as above. XML, labels and rendered
 geometry were inspected; generating these artifacts does not exercise the product.
+
+## Software-state note — 2026-09-27 (continuation session 7a1c2b)
+
+These are software-state facts only. No diagram source, SVG or PNG changed for this
+note; see the ["diagram regeneration pending" note](#diagram-regeneration-pending--2026-09-27)
+below for what would need to change if this work merges. Full detail is in the
+[living ledger](../../plans/2026-09-27-implementation-progress-and-live-track.md#continuation-session-7a1c2b-2026-09-27-late-morning).
+
+- **Matcher contract veto: proposed, not merged.** A calling-contract check for
+  the matching lane exists as a diff against `match_store.py` plus a new
+  `contract_features.py` extractor. It is still being turned into tests on a
+  separate branch. Today's read-only RE work found two high-score matches
+  (0.99 and 0.98) that the current struct/mnemonic-only matcher cannot
+  distinguish because it cannot see calling-contract differences; both stayed
+  `review` with no row changed.
+- **Four new modules: source and synthetic tests only, no consumer wired in.**
+  Recipient-specific acceptance (`recipient_acceptance.py`, 15 tests passed),
+  the COFF relocation roundtrip (`coff_fixup_roundtrip.py`, 17 passed), the
+  recovered-project manifest (`recovered_project_manifest.py`, 34 passed), and
+  the runtime lifecycle owner (`runtime_lifecycle.py`, 18 passed). None of
+  these has run against the live 8080 workbench or a live database; their
+  proposed integration diffs have not been applied.
+- **Package `.18`: built, not qualified.** The wheel exists and hashes to
+  `134ee3f6…`. Its installed qualification rerun is blocked on a mandatory
+  quiet-host capacity gate (one-minute load average must be below 40; the
+  last observed poll was above 220), so no installed-qualification verdict
+  exists yet.
+- **8080 has no owner.** Nothing serves it. The kotorxid watchdog serves
+  8791, 8173 and 3000 instead. No catalog-owned recovery operation, including
+  the whole-image acceptance this pipeline's stage 8 requires, can run until
+  someone starts the 8080 workbench.
+- **Two copies of `kotorxid.sqlite` exist**, at
+  `~/re-warehouse/kotorxid/db` and
+  `~/agentdecompile-nvme/agentdecompile_projects/db`, with different
+  modification times. Which one is authoritative for 8080 is unresolved.
+
+### Diagram regeneration pending — 2026-09-27
+
+None of the four facts above changes any diagram topology today, because the
+matcher veto and the four new modules are unmerged and have no wired consumer,
+`.18` is a packaging artifact, and the DB/8080-ownership facts are host state,
+not pipeline design. If the matcher veto merges, the recovery-overview diagram's
+identity-fusion lane (Lane A) would need a new decision node for a vetoed tie
+inside the score-margin window; that edit is not made here.
