@@ -1,0 +1,160 @@
+{
+ "build": "amazon",
+ "va": 5000304,
+ "cacheName": "FUN_004c4c70",
+ "cacheSize": 54,
+ "source": {
+  "evidence": "$HOME/agentdecompile-deliverables/2026-09-27-tie-triage-w3/evidence.json",
+  "evidenceSha256": "0ce487c4ae54a43e6fb48b9c26efcb1186292705feae0646522395b6e2fe337a",
+  "jsonPath": "bodies['amazon:0x4c4c70'].independentDecode",
+  "handRowsPath": "handRows['amazon:0x4c4c70']"
+ },
+ "image": {
+  "imageSha256": "0b6a2a7f8b4880a4986aecfe758a94b7b8fefec1cba4dac6fd06dda3ae0e7f3e",
+  "va": 5000304,
+  "fileOffset": 802928
+ },
+ "spanSha256": "8dc9f96b170e202cfee571e0da71724706c8a6a8f2e935730c7183b41ba0afbf",
+ "capstoneBanner": "capstone 5.0.7",
+ "instructions": [
+  {
+   "va": 5000304,
+   "hex": "55",
+   "text": "push ebp"
+  },
+  {
+   "va": 5000305,
+   "hex": "8bec",
+   "text": "mov ebp, esp"
+  },
+  {
+   "va": 5000307,
+   "hex": "8b0d0c988f00",
+   "text": "mov ecx, dword ptr [0x8f980c]"
+  },
+  {
+   "va": 5000313,
+   "hex": "83790800",
+   "text": "cmp dword ptr [ecx + 8], 0"
+  },
+  {
+   "va": 5000317,
+   "hex": "7423",
+   "text": "je 0x4c4ca2"
+  },
+  {
+   "va": 5000319,
+   "hex": "8b4508",
+   "text": "mov eax, dword ptr [ebp + 8]"
+  },
+  {
+   "va": 5000322,
+   "hex": "56",
+   "text": "push esi"
+  },
+  {
+   "va": 5000323,
+   "hex": "8b750c",
+   "text": "mov esi, dword ptr [ebp + 0xc]"
+  },
+  {
+   "va": 5000326,
+   "hex": "050c010000",
+   "text": "add eax, 0x10c"
+  },
+  {
+   "va": 5000331,
+   "hex": "6a01",
+   "text": "push 1"
+  },
+  {
+   "va": 5000333,
+   "hex": "56",
+   "text": "push esi"
+  },
+  {
+   "va": 5000334,
+   "hex": "50",
+   "text": "push eax"
+  },
+  {
+   "va": 5000335,
+   "hex": "c7460800000000",
+   "text": "mov dword ptr [esi + 8], 0"
+  },
+  {
+   "va": 5000342,
+   "hex": "8b4908",
+   "text": "mov ecx, dword ptr [ecx + 8]"
+  },
+  {
+   "va": 5000345,
+   "hex": "e8925e1a00",
+   "text": "call 0x66ab30"
+  },
+  {
+   "va": 5000350,
+   "hex": "d95e08",
+   "text": "fstp dword ptr [esi + 8]"
+  },
+  {
+   "va": 5000353,
+   "hex": "5e",
+   "text": "pop esi"
+  },
+  {
+   "va": 5000354,
+   "hex": "5d",
+   "text": "pop ebp"
+  },
+  {
+   "va": 5000355,
+   "hex": "c21000",
+   "text": "ret 0x10"
+  }
+ ],
+ "handRows": [
+  {
+   "va": 5000307,
+   "hex": "8b0d0c988f00",
+   "meaning": "global loaded into ECX, EAX untouched on the early exit",
+   "cachedText": "MOV ECX,dword ptr [DAT_008f980c]  ; -> DAT_008f980c (008f980c)",
+   "imageVerified": true
+  },
+  {
+   "va": 5000326,
+   "hex": "050c010000",
+   "meaning": "arg1 + 0x10c",
+   "cachedText": "ADD EAX,0x10c",
+   "imageVerified": true
+  },
+  {
+   "va": 5000331,
+   "hex": "6a01",
+   "meaning": "push 1",
+   "cachedText": "PUSH 0x1",
+   "imageVerified": true
+  },
+  {
+   "va": 5000335,
+   "hex": "c7460800000000",
+   "meaning": "zero [arg2+8]",
+   "cachedText": "MOV dword ptr [ESI + 0x8],0x0",
+   "imageVerified": true
+  },
+  {
+   "va": 5000350,
+   "hex": "d95e08",
+   "meaning": "fstp [arg2+8]",
+   "cachedText": "FSTP float ptr [ESI + 0x8]",
+   "imageVerified": true
+  },
+  {
+   "va": 5000355,
+   "hex": "c21000",
+   "meaning": "ret 0x10",
+   "cachedText": "RET 0x10",
+   "imageVerified": true
+  }
+ ]
+}
