@@ -392,3 +392,9 @@ node_modules/
 
 # Claude Code worktrees live beside the checkout; never track them as gitlinks.
 .claude/worktrees/
+
+# Local agent/Ghidra state and scratch artifacts
+.cursor/hooks/state/
+.tmp-debug-resource/
+.tmp-get-function-verify/
+memory/HANDOFF.md
