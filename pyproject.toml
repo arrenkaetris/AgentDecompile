@@ -7,10 +7,10 @@ requires-python = ">=3.10"
 license = "AGPL-3.0-only"
 license-files = ["LICENSE"]
 authors = [
-    {name = "Boden", email = "contact@bolabaden.org"}
+    {name = "Arren Kaetris", email = "301108915+arrenkaetris@users.noreply.github.com"}
 ]
 maintainers = [
-    {name = "Boden", email = "contact@bolabaden.org"}
+    {name = "Arren Kaetris", email = "301108915+arrenkaetris@users.noreply.github.com"}
 ]
 keywords = [
     "ai",
@@ -63,11 +63,11 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/bolabaden/AgentDecompile"
-Documentation = "https://github.com/bolabaden/AgentDecompile#readme"
-Repository = "https://github.com/bolabaden/AgentDecompile"
-Issues = "https://github.com/bolabaden/AgentDecompile/issues"
-Changelog = "https://github.com/bolabaden/AgentDecompile/releases"
+Homepage = "https://github.com/arrenkaetris/AgentDecompile"
+Documentation = "https://github.com/arrenkaetris/AgentDecompile#readme"
+Repository = "https://github.com/arrenkaetris/AgentDecompile"
+Issues = "https://github.com/arrenkaetris/AgentDecompile/issues"
+Changelog = "https://github.com/arrenkaetris/AgentDecompile/releases"
 
 [project.scripts]
 agentdecompile        = "agentdecompile_cli.cli:cli_entry_point"

@@ -29,7 +29,7 @@ flowchart TD
 
 Verified C requires compile plus objdiff 0; terminal recovery additionally requires a fresh whole-image byte-identical rebuild, with C+assembly-floor and max-C variants separately measured.
 
-Source lives at [github.com/arrenkaetris/AgentDecompile](https://github.com/arrenkaetris/AgentDecompile). The published container image is still `docker.io/bolabaden/agentdecompile-mcp`. The Pages site is [arrenkaetris.github.io/AgentDecompile](https://arrenkaetris.github.io/AgentDecompile/).
+Source lives at [github.com/arrenkaetris/AgentDecompile](https://github.com/arrenkaetris/AgentDecompile). The Pages site is [arrenkaetris.github.io/AgentDecompile](https://arrenkaetris.github.io/AgentDecompile/).
 
 ## Installation
 
@@ -86,10 +86,11 @@ export GHIDRA_INSTALL_DIR=/path/to/ghidra
 ### 3. Docker
 
 ```bash
+docker build -t agentdecompile-mcp .
 docker run --rm \
   --add-host host.docker.internal:host-gateway \
   -p 8080:8080 \
-  docker.io/bolabaden/agentdecompile-mcp:latest
+  agentdecompile-mcp:latest
 ```
 
 Then point a client at `http://127.0.0.1:8080/mcp`. For a client that spawns stdio:
@@ -98,7 +99,7 @@ Then point a client at `http://127.0.0.1:8080/mcp`. For a client that spawns std
 docker run --rm -i \
   --add-host host.docker.internal:host-gateway \
   --entrypoint /ghidra/venv/bin/agentdecompile-server \
-  docker.io/bolabaden/agentdecompile-mcp:latest \
+  agentdecompile-mcp:latest \
   -t stdio
 ```
 
